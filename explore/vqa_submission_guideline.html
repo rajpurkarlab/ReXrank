@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>ReXrank VQA Submission Format</title>
+  <meta name="description" content="Input and output format for ReXrank visual question answering (VQA) submissions."/>
+  <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible"/>
+  <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport"/>
+  <link href="../bower_components/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="../stylesheets/layout.css" rel="stylesheet"/>
+  <link href="../stylesheets/index.css" rel="stylesheet"/>
+  <link href="../stylesheets/article.css" rel="stylesheet"/>
+  <style>
+    /* Dropdown hover functionality */
+    .navbar-nav .dropdown:hover .dropdown-menu {
+      display: block;
+    }
+    .navbar-nav .dropdown-menu {
+      margin-top: 0;
+      background-color: #fff !important;
+    }
+    /* Fix dropdown menu colors */
+    #topNavbar .navbar-nav .dropdown-menu > li > a,
+    #topNavbar .navbar-nav .dropdown-menu > li > a:hover,
+    #topNavbar .navbar-nav .dropdown-menu > li > a:focus,
+    #topNavbar .navbar-right .dropdown-menu > li > a,
+    #topNavbar .navbar-right .dropdown-menu > li > a:hover,
+    #topNavbar .navbar-right .dropdown-menu > li > a:focus {
+      color: #333 !important;
+      background-color: #fff !important;
+    }
+    #topNavbar .navbar-nav .dropdown-menu > li > a:hover,
+    #topNavbar .navbar-right .dropdown-menu > li > a:hover {
+      background-color: #f5f5f5 !important;
+      color: #a41034 !important;
+    }
+  </style>
+</head>
+<body class="has-banner">
+  <div class="navbar navbar-default navbar-fixed-top" id="topNavbar" role="navigation">
+    <div class="container clearfix" id="navContainer">
+      <div class="rightNav">
+        <div class="collapseDiv">
+          <button aria-controls="navbar" aria-expanded="false" class="navbar-toggle collapsed" data-target="#navbar" data-toggle="collapse" type="button">
+            <span class="glyphicon glyphicon-menu-hamburger"></span>
+          </button>
+        </div>
+        <div class="collapse navbar-collapse" id="navbar">
+          <ul class="nav navbar-nav navbar-right">
+            <li class="dropdown">
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" style="font-size: 18px;">
+                ReXrankCT <span class="caret"></span>
+              </a>
+              <ul class="dropdown-menu">
+                <li><a href="../ReXGroundingCT/index.html">ReXGroundingCT</a></li>
+              </ul>
+            </li>
+            <li>
+              <a href="../ReX-MLE/index.html" style="font-size: 18px;">ReX-MLE</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="leftNav">
+        <div class="brandDiv">
+          <a class="navbar-brand" href="../">ReXrank</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="challenge-banner">
+    <strong>ReXGroundingCT Challenge @ MICCAI 2026</strong> has concluded. <a href="../ReXGroundingCT/index.html">See the final results &rarr;</a> The leaderboard remains open for submissions.
+  </div>
+  <div class="cover" id="contentCover">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="infoCard">
+            <div class="infoBody article">
+              <h1>ReXrank VQA Submission Format</h1>
+              <p>The ReXrank visual question answering (VQA) leaderboard scores multiple-choice questions about chest X-rays. We run your inference script on a private test set of about 37,600 questions from about 10,000 ReXGradient studies, then score its answers. This page describes the input your script receives and the output it must write. For everything else (model description, environment file, how to submit), see the <a href="./submission_guideline.html">submission guideline</a>.</p>
+              <hr>
+              <h2>Command</h2>
+              <p>The VQA script uses the same command as report generation:</p>
+              <pre style="background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; padding: 10px; color: #333; overflow-x: auto;"><code>python inference.py --input_json_file &lt;input_json_file&gt; --save_json_file &lt;output_json_file&gt; --img_root_dir &lt;img_root_dir&gt;</code></pre>
+              <p>Your script may accept further arguments, but it must run with only these three.</p>
+              <hr>
+              <h2>Input</h2>
+              <p>The input file is a JSON object keyed by question ID. Each question has these fields:</p>
+              <table class="table table-bordered" style="font-size: 15px;">
+                <thead><tr><th>Field</th><th>Type</th><th>Content</th></tr></thead>
+                <tbody>
+                  <tr><td><code>study_id</code></td><td>string</td><td>The study the question is about. Several questions refer to the same study and share its images.</td></tr>
+                  <tr><td><code>image_path</code></td><td>list of strings</td><td>The study's images (PNG), as paths relative to <code>--img_root_dir</code>. A study has one or more views; use as many as your model supports.</td></tr>
+                  <tr><td><code>question</code></td><td>string</td><td>The question.</td></tr>
+                  <tr><td><code>options</code></td><td>list of 4 strings</td><td>The answer options, labeled <code>"A. …"</code> to <code>"D. …"</code>. Exactly one is correct.</td></tr>
+                  <tr><td><code>context</code></td><td>string</td><td>Patient age and sex, for example <code>"Age: 052Y Gender: M"</code>. May be empty.</td></tr>
+                </tbody>
+              </table>
+              <p>The input contains no answers, reports or question categories. Because questions on the same study come together, a script can process each study's images once and reuse them for all of its questions. Example (<a href="https://github.com/rajpurkarlab/ReXrank/blob/gh-pages/example_files/vqa_input_example.json" target="_blank">vqa_input_example.json</a>, with made-up IDs and paths):</p>
+              <pre style="background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; padding: 10px; color: #333; overflow-x: auto;"><code>{
+  "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4_q1": {
+    "study_id": "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4",
+    "image_path": ["EXAMPLE0001/study1/frontal.png", "EXAMPLE0001/study1/lateral.png"],
+    "question": "Where is the tip of the right internal jugular central venous catheter?",
+    "options": ["A. In the left brachiocephalic vein.", "B. At the cavoatrial junction.",
+                "C. In the right atrium.", "D. In the right subclavian vein."],
+    "context": "Age: 052Y Gender: M"
+  },
+  ...
+}</code></pre>
+              <hr>
+              <h2>Output</h2>
+              <p>Write a JSON object with the same question IDs. Copy each input entry and add <code>model_prediction</code>, your model's answer as text (<a href="https://github.com/rajpurkarlab/ReXrank/blob/gh-pages/example_files/vqa_output_example.json" target="_blank">vqa_output_example.json</a>):</p>
+              <pre style="background-color: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; padding: 10px; color: #333; overflow-x: auto;"><code>{
+  "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4_q1": {
+    "study_id": "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4",
+    ...
+    "model_prediction": "B"
+  },
+  ...
+}</code></pre>
+              <p>We read the answer letter from <code>model_prediction</code> with the first of these rules that applies:</p>
+              <ol>
+                <li>An answer tag: <code>&lt;answer&gt;B&lt;/answer&gt;</code></li>
+                <li>The word "answer", optionally followed by a colon or dash, then the letter: <code>Answer: B</code>, <code>answer - B</code> (any case)</li>
+                <li>The whole response is one letter: <code>B</code></li>
+                <li>The response starts with the letter: <code>B. At the cavoatrial junction.</code></li>
+              </ol>
+              <p>A question whose response matches none of these, or that has no <code>model_prediction</code>, counts as wrong. Phrasings such as <em>"The answer is B"</em> do not match. The safest output is the letter alone.</p>
+              <hr>
+              <h2>Scoring</h2>
+              <p>The leaderboard reports accuracy over all questions and separately for five question types: Presence Assessment, Negation Assessment, Differential Diagnosis, Location and Distribution Assessment, and Geometric Information Assessment.</p>
+              <hr>
+              <h2>Example Script</h2>
+              <p><a href="https://github.com/rajpurkarlab/ReXrank/blob/gh-pages/example_files/vqa_inference_example.py" target="_blank">vqa_inference_example.py</a> runs <a href="https://huggingface.co/google/medgemma-4b-it" target="_blank">MedGemma-4B-it</a> on this input format with the prompt used for MedGemma on the leaderboard, and writes the output format above.</p>
+              <p>Questions? Email <strong>Mohammed Baharoon</strong> at <a href="mailto:mohammed_baharoon@hms.harvard.edu">mohammed_baharoon@hms.harvard.edu</a>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../bower_components/jquery/dist/jquery.min.js"></script>
+  <script src="../bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+</body>
+</html>

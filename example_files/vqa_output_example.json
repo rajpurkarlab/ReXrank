@@ -1,0 +1,34 @@
+{
+  "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4_q1": {
+    "study_id": "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4",
+    "image_path": [
+      "EXAMPLE0001/study1/frontal.png",
+      "EXAMPLE0001/study1/lateral.png"
+    ],
+    "question": "Where is the tip of the right internal jugular central venous catheter?",
+    "options": [
+      "A. In the left brachiocephalic vein.",
+      "B. At the cavoatrial junction.",
+      "C. In the right atrium.",
+      "D. In the right subclavian vein."
+    ],
+    "context": "Age: 052Y Gender: M",
+    "model_prediction": "B"
+  },
+  "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4_q2": {
+    "study_id": "pEXAMPLE0001_aEXAMPLE0001_s1.2.3.4",
+    "image_path": [
+      "EXAMPLE0001/study1/frontal.png",
+      "EXAMPLE0001/study1/lateral.png"
+    ],
+    "question": "Is there evidence of a pleural effusion?",
+    "options": [
+      "A. Yes, on the left.",
+      "B. Yes, on the right.",
+      "C. Yes, bilaterally.",
+      "D. No pleural effusion."
+    ],
+    "context": "Age: 052Y Gender: M",
+    "model_prediction": "D"
+  }
+}
