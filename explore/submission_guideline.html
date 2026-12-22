@@ -100,11 +100,32 @@
                   <p>VQA scripts must read and write the format described in the <a href="./vqa_submission_guideline.html"><strong>VQA submission format</strong></a>.</p>
                   <p>Your submission should clearly indicate which task(s) your model is designed for (RRG, VQA, or both).</p>
                 </li>
+                <li>
+                  <strong>Model Weights and Code:</strong> Provide access in one of the following ways:
+                  <ul>
+                    <li><strong>Download link (preferred):</strong> a code repository (e.g., GitHub; for a private repository, add <code>MohammedSB</code> as a collaborator) containing <code>inference.py</code> and <code>environment.yaml</code>, plus a link to the weights on Hugging Face (public, gated or private; for private weights, grant access to <code>MohammedSB</code>), Google Drive or OneDrive (share with the email under How to Submit).</li>
+                    <li><strong>Container image:</strong> a Docker image (on a registry such as Docker Hub, or as a <code>docker save</code> archive) that runs the command above. We run containers with Singularity/Apptainer on our GPU cluster, so the image must not require root privileges at runtime.</li>
+                  </ul>
+                  <p>We do not query remote API endpoints, because the ReXGradient test set is private and its images cannot leave our environment.</p>
+                </li>
               </ol>
+              <h3>Constraints</h3>
+              <ul>
+                <li><strong>Compute:</strong> inference runs on a single NVIDIA GPU with 80&nbsp;GB of memory. There is no hard limit on file size, but please tell us the total download size and expected runtime.</li>
+                <li><strong>Unreleased weights:</strong> proprietary or not-yet-released weights are accepted. They are used only to run the ReXrank evaluation, are not shared with anyone, and are deleted once evaluation is complete.</li>
+              </ul>
+              <h3>RRG Input and Output Format</h3>
+              <ul>
+                <li>Evaluation is at the study level. Each entry of <code>input_json_file</code> is keyed by study ID and contains <code>image_path</code> (a list of all images in the study, relative to <code>img_root_dir</code>) and <code>context</code> (age, sex and indication, which your model may use or ignore). Single-image models may use the frontal image.</li>
+                <li>Write the generated report for each study to a <code>model_prediction</code> field, keeping the other fields unchanged, and save the result to <code>save_json_file</code> (see the <a href="https://github.com/rajpurkarlab/ReXrank/blob/main/example_files/prediction.json" target="_blank">example output</a>).</li>
+                <li><code>model_prediction</code> is a free-text English report containing the findings section (and the impression, if your model generates one). There is no fixed length or terminology requirement.</li>
+                <li>Models are evaluated on the ReXGradient, MIMIC-CXR, IU-Xray and CheXpert Plus test sets.</li>
+              </ul>
+              <h3>How to Submit</h3>
               <p>
-                Please send an email to <strong>Mohammed Baharoon</strong> at
-                <a href="mailto:mohammed_baharoon@hms.harvard.edu">mohammed_baharoon@hms.harvard.edu</a> with all the required information.
-                Use the email title format: <strong>[ReXrank Submission] + Name_of_model</strong>.
+                No registration form is needed. Send an email to <strong>Mohammed Baharoon</strong> at
+                <a href="mailto:mohammed_baharoon@hms.harvard.edu">mohammed_baharoon@hms.harvard.edu</a> with the model description, the repository or container link, and the weights link.
+                Use the email title format: <strong>[ReXrank Submission] + Name_of_model</strong>. We will confirm receipt and let you know if anything is missing.
               </p>
               <hr>
               <h2>Removing Your Models from the Leaderboard</h2>
