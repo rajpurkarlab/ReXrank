@@ -202,7 +202,7 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
             <div>
             <ul class="nav navbar-nav navbar-right">
                 <li>
-                <a href="/ReXrank/">ReXrank</a>
+                <a href="/">ReXrank</a>
                 </li>
                 <li>
                 <a href="https://www.rajpurkarlab.hms.harvard.edu/">Harvard Rajpurkar Lab</a>
@@ -212,9 +212,7 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
         </div>
         </div>
     </nav>
-    <script src="/ReXrank/bower_components/jquery/dist/jquery.min.js"></script>
-    <script src="/ReXrank/javascripts/jquery.tablesorter.min.js"></script>
-    <script src="/ReXrank/bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
+    <script src="./bower_components/bootstrap/dist/js/bootstrap.min.js"></script>
      <script>
         $(document).ready(function() {
             // Initialize tablesorter
