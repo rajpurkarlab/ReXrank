@@ -30,4 +30,4 @@ Rank,Date,Model Name,Institution,Model URL,BLEU,BertScore,SembScore,RadGraph,1/R
 29,2026,MedGemma 1.5 4B, Google,https://deepmind.google/models/gemma/medgemma/,0.214,0.446,0.643,0.263,1.339,0.675,0.706,0.561
 30,2026,Deepwise-RG,Deepwise,https://www.deepwise.com/,0.316,0.552,0.668,0.337,2.198,0.684,0.64,0.641
 31,2026,XONE,Xunfei Healthcare,https://www.xunfeihealthcare.com/,0.241,0.468,0.567,0.259,1.265,0.61,0.56,0.691
-32,2026,deepwise-RG-v2,Deepwise,https://www.deepwise.com/,0.376,0.602,0.707,0.403,3.997,0.726,0.676,0.71
+32,2026,Deepwise-RG-v2,Deepwise,https://www.deepwise.com/,0.376,0.602,0.707,0.403,3.997,0.726,0.676,0.71
