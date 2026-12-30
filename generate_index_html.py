@@ -70,6 +70,10 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
     .performanceTable th {
       cursor: pointer;
     }
+    /* Secondary metrics (BLEU, RadGraph, 1/RadCliQ-v1) stay hidden until "Show more metrics" is clicked.
+       On the Findings + Impression tab 1/RadCliQ-v1 is the ranking metric, so it stays visible there. */
+    .performanceTable.hide-extra .extra-col { display: none; }
+    .performanceTable.hide-extra.fi-mode .radcliq-col { display: table-cell; }
     /* CRIMSON is the primary ReXrank metric — highlight its column in Harvard crimson. */
     .performanceTable th.crimson-col {
       background-color: #a41034 !important;
@@ -487,6 +491,36 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
                 $("#modelTableTest").trigger("sorton", [[[3, 1]]]);
                 updateRankTest(); // Update ranks after switching
             });
+
+            // Secondary metrics (BLEU, RadGraph, 1/RadCliQ-v1) are hidden until the reader clicks "Show more metrics".
+            // Columns are found by header text, so the generated tables need no extra markup.
+            var extraMetrics = ['BLEU', 'RadGraph', '1/RadCliQ-v1'];
+            var extraTables = [
+                { table: '#modelTablePrivate',  findings: '#testBtnPrivate',  reports: '#validBtnPrivate' },
+                { table: '#modelTableTest',     findings: '#testBtnMIMIC',    reports: '#validBtnMIMIC' },
+                { table: '#modelTableIU',       findings: '#testBtnIU',       reports: '#validBtnIU' },
+                { table: '#modelTableCheXpert', findings: '#testBtnCheXpert', reports: '#validBtnCheXpert' }
+            ];
+            function setExtraMetrics(show) {
+                $.each(extraTables, function(_, t) { $(t.table).toggleClass('hide-extra', !show); });
+                $('.extraMetricsBtn').text(show ? 'Show fewer metrics' : 'Show more metrics').attr('aria-expanded', show ? 'true' : 'false');
+            }
+            $.each(extraTables, function(_, t) {
+                var $table = $(t.table);
+                $table.find('thead th').each(function(i) {
+                    var name = $.trim($(this).text());
+                    if ($.inArray(name, extraMetrics) < 0) { return; }
+                    var cls = (name === '1/RadCliQ-v1') ? 'extra-col radcliq-col' : 'extra-col';
+                    $(this).addClass(cls);
+                    $table.find('tbody tr').each(function() { $(this).children('td').eq(i).addClass(cls); });
+                });
+                $(t.reports).click(function() { $table.addClass('fi-mode'); });
+                $(t.findings).click(function() { $table.removeClass('fi-mode'); });
+                $('<button type="button" class="btn btn-gray extraMetricsBtn" title="BLEU, RadGraph, 1/RadCliQ-v1"></button>')
+                    .insertAfter(t.reports)
+                    .click(function() { setExtraMetrics($table.hasClass('hide-extra')); });
+            });
+            setExtraMetrics(false);
 
             // V1 overview: Findings (ranked by CRIMSON) <-> Findings + Impression (ranked by 1/RadCliQ-v1)
             $("#rankBtnFindings").click(function() {
