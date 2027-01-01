@@ -517,7 +517,7 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
             ];
             function setExtraMetrics(show) {
                 $.each(extraTables, function(_, t) { $(t.table).toggleClass('hide-extra', !show); });
-                $('.extraMetricsBtn').text(show ? '\u2212 Fewer metrics' : '+ More metrics (BLEU, RadGraph, 1/RadCliQ-v1)').attr('aria-expanded', show ? 'true' : 'false');
+                $('.extraMetricsBtn').text(show ? '\u2212 Fewer metrics' : '+ More metrics').attr('aria-expanded', show ? 'true' : 'false');
             }
             $.each(extraTables, function(_, t) {
                 var $table = $(t.table);
