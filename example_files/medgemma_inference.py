@@ -3,8 +3,21 @@ import torch
 from transformers import AutoModelForImageTextToText, AutoProcessor
 from PIL import Image
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from tqdm import tqdm
 import os
+
+def _save_checkpoint(results, output_file):
+    # Keep the previous checkpoint until the new file has been fully written and closed.
+    target = Path(output_file)
+    tmp = NamedTemporaryFile(mode="w", dir=target.parent, delete=False)
+    try:
+        with tmp:
+            json.dump(results, tmp, indent=2)
+        os.replace(tmp.name, target)
+    finally:
+        Path(tmp.name).unlink(missing_ok=True)
+
 
 class MedGemmaMCQInference:
     def __init__(self, model_name="google/medgemma-4b-it", device="cuda"):
@@ -165,45 +178,29 @@ class MedGemmaMCQInference:
         Returns:
             dict: Results for all cases
         """
-        # Load existing results if available
         results = {}
         if os.path.exists(output_file):
-            try:
-                with open(output_file, 'r') as f:
-                    results = json.load(f)
-                print(f"Loaded {len(results)} existing results from {output_file}")
-            except json.JSONDecodeError:
-                print(f"Error loading existing results from {output_file}, starting fresh")
+            # Do not overwrite a damaged checkpoint with a fresh batch.
+            with open(output_file, 'r') as f:
+                results = json.load(f)
+            print(f"Loaded {len(results)} existing results from {output_file}")
 
-        # Create progress bar
-        pbar = tqdm(total=len(json_data), desc="Processing cases with MedGemma")
-        # Update progress bar based on existing results
-        pbar.update(len(results))
+        with tqdm(total=len(json_data), desc="Processing cases with MedGemma") as pbar:
+            pbar.update(len(results))
+            for case_id, case_data in json_data.items():
+                if case_id in results:
+                    continue
 
-        # Process remaining cases
-        for case_id, case_data in json_data.items():
-            # Skip if already processed
-            if case_id in results:
-                continue
+                try:
+                    results[case_id] = self.process_single_case(case_data, base_path)
+                except Exception as e:
+                    results[case_id] = {"error": str(e)}
+                    print(f"Error processing case {case_id}: {e}")
 
-            try:
-                results[case_id] = self.process_single_case(case_data, base_path)
-                
-                # Save results after each successful case (checkpointing)
-                with open(output_file, 'w') as f:
-                    json.dump(results, f, indent=2)
-                    
-            except Exception as e:
-                results[case_id] = {"error": str(e)}
-                print(f"Error processing case {case_id}: {e}")
-                
-                # Also save on error
-                with open(output_file, 'w') as f:
-                    json.dump(results, f, indent=2)
-            
-            pbar.update(1)
+                # A write failure should stop the batch, not become a case result.
+                _save_checkpoint(results, output_file)
+                pbar.update(1)
 
-        pbar.close()
         print(f"Processing complete. Processed {len(results)} cases.")
         return results
 
