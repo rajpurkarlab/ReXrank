@@ -74,6 +74,20 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
        On the Findings + Impression tab 1/RadCliQ-v1 is the ranking metric, so it stays visible there. */
     .performanceTable.hide-extra .extra-col { display: none; }
     .performanceTable.hide-extra.fi-mode .radcliq-col { display: table-cell; }
+    /* The toggle is a table option, not a third tab: a quiet text link at the right end of the tab row. */
+    .extraMetricsBtn {
+      float: right;
+      margin-top: 6px;
+      padding: 4px 0;
+      background: none;
+      border: 0;
+      color: #a41034;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .extraMetricsBtn:hover, .extraMetricsBtn:focus { text-decoration: underline; }
+    .extraMetricsBtn:focus-visible { outline: 2px solid #a41034; outline-offset: 2px; }
     /* CRIMSON is the primary ReXrank metric — highlight its column in Harvard crimson. */
     .performanceTable th.crimson-col {
       background-color: #a41034 !important;
@@ -503,7 +517,7 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
             ];
             function setExtraMetrics(show) {
                 $.each(extraTables, function(_, t) { $(t.table).toggleClass('hide-extra', !show); });
-                $('.extraMetricsBtn').text(show ? 'Show fewer metrics' : 'Show more metrics').attr('aria-expanded', show ? 'true' : 'false');
+                $('.extraMetricsBtn').text(show ? '\u2212 Fewer metrics' : '+ More metrics (BLEU, RadGraph, 1/RadCliQ-v1)').attr('aria-expanded', show ? 'true' : 'false');
             }
             $.each(extraTables, function(_, t) {
                 var $table = $(t.table);
@@ -516,7 +530,7 @@ def generate_html(table_chexpertplus_html, table_iuxray_html, table_mimiccxr_htm
                 });
                 $(t.reports).click(function() { $table.addClass('fi-mode'); });
                 $(t.findings).click(function() { $table.removeClass('fi-mode'); });
-                $('<button type="button" class="btn btn-gray extraMetricsBtn" title="BLEU, RadGraph, 1/RadCliQ-v1"></button>')
+                $('<button type="button" class="extraMetricsBtn" title="BLEU, RadGraph, 1/RadCliQ-v1"></button>')
                     .insertAfter(t.reports)
                     .click(function() { setExtraMetrics($table.hasClass('hide-extra')); });
             });
